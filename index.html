@@ -1933,7 +1933,24 @@
       box.innerHTML = ''; box.appendChild(svgClone);
     }
 
-    // ---------- SIMPAN PENILAIAN KE CANVA SHEET ----------
+
+    let evalSaving = false;
+    function onEvalFieldChange() {
+      const b = document.getElementById('btnSaveEval');
+      if (b && !evalSaving) {
+        b.disabled = false;
+        b.classList.remove('opacity-60');
+        b.textContent = 'SIMPAN PENILAIAN';
+      }
+      const st = document.getElementById('evalSaveStatus');
+      if (st) st.textContent = '';
+      const g = document.getElementById('evalGroupName').value.trim();
+      if (g) state.prototype = Object.assign({ prodName: 'Produk Anda', concept: '' }, state.prototype || {}, { groupName: g });
+    }
+    function evalGrade(total) {
+      return total >= 90 ? 'A+' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : total >= 50 ? 'C' : '-';
+    }
+    // ---------- SIMPAN PENILAIAN KE GOOGLE SHEET ----------
     const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbweL6q6tkUqaQR1Y-h_-jaHpdTb5f09QHft-ooC4LuxmeBgmutJKfnr-z9mxy6sROCl/exec";
 
 async function saveEvaluation() {
