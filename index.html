@@ -384,6 +384,23 @@
     </div>
    </section>
    <!-- ============================================================
+         SCREEN 9: TAKLIMAT VIDEO
+    ============================================================ -->
+   <section id="screen9" class="hidden w-full flex-col items-center justify-center max-w-4xl mx-auto py-2">
+    <div class="w-full neon-border-box rounded-2xl p-4 sm:p-6 bg-gradient-to-br from-rose-950/55 via-zinc-950/95 to-black flex flex-col gap-3 sm:gap-4">
+     <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="hud-pill bg-rose-950/90 border border-rose-500 px-4 sm:px-5 py-1.5">
+       <span class="font-orbitron font-bold italic text-xs sm:text-sm text-white uppercase">🎬 TAKLIMAT VIDEO MISI</span>
+      </div>
+      <span class="text-xs font-rajdhani font-bold tracking-wider text-rose-300 uppercase">TRANSMISI TAKLIMAT</span>
+     </div>
+     <div class="w-full rounded-xl overflow-hidden border border-rose-500/50 bg-black shadow-[0_0_24px_rgba(255,30,56,0.35)] flex items-center justify-center">
+      <video id="taklimatVideo" src="assets/video/taklimat.mp4" controls controlslist="nodownload" playsinline preload="metadata" class="w-full" style="max-height:min(64dvh,520px);object-fit:contain"></video>
+     </div>
+     <p class="text-xs sm:text-sm text-zinc-300 text-center">Tonton video taklimat sebelum menekan <strong class="text-amber-400">TERUSKAN</strong> ke arahan misi.</p>
+    </div>
+   </section>
+   <!-- ============================================================
          SCREEN 3: ARAHAN DAN MISI (MISSION BRIEFING & CODE INPUT)
     ============================================================ -->
    <section id="screen3" class="hidden w-full flex-col gap-4 max-w-6xl mx-auto py-1">
@@ -658,7 +675,7 @@
        <label for="teacherComment" class="font-bold text-sm whitespace-nowrap">Komen guru</label> <input id="teacherComment" oninput="onEvalFieldChange()" type="text" maxlength="200" placeholder="Tulis komen guru di sini…" class="flex-1 min-w-0 w-full rounded-full border border-rose-300 bg-white px-4 py-2 text-base sm:text-sm text-zinc-900 outline-none focus:border-rose-500">
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-2 px-3 sm:px-4 py-3 bg-rose-100/70 border-t border-rose-200">
-       <label for="evalGroupName" class="font-bold text-sm whitespace-nowrap">Nama kumpulan</label> <input id="evalGroupName" type="text" maxlength="60" oninput="onEvalFieldChange()" class="flex-1 min-w-0 w-full rounded-full border border-rose-300 bg-white px-4 py-2 text-base sm:text-sm outline-none focus:border-rose-500"> <button id="btnSaveEval" onclick="saveEvaluation()" class="btn-neon hud-pill w-full sm:w-auto px-5 py-2.5 min-h-[44px] font-orbitron font-bold italic text-xs text-white uppercase cursor-pointer whitespace-nowrap">SIMPAN PENILAIAN</button>
+       <label for="evalGroupName" class="font-bold text-sm whitespace-nowrap">Nama</label> <input id="evalGroupName" type="text" maxlength="60" oninput="onEvalFieldChange()" class="flex-1 min-w-0 w-full rounded-full border border-rose-300 bg-white px-4 py-2 text-base sm:text-sm outline-none focus:border-rose-500"> <button id="btnSaveEval" onclick="saveEvaluation()" class="btn-neon hud-pill w-full sm:w-auto px-5 py-2.5 min-h-[44px] font-orbitron font-bold italic text-xs text-white uppercase cursor-pointer whitespace-nowrap">SIMPAN PENILAIAN</button>
       </div>
       <p id="evalSaveStatus" class="px-3 sm:px-4 py-2 text-xs text-zinc-700 bg-rose-50 min-h-[2rem]"></p>
      </div>
@@ -1076,8 +1093,12 @@
       playSound('click');
       state.currentScreen = screenNum;
 
+      // Pause taklimat video when navigating away
+      const tv = document.getElementById('taklimatVideo');
+      if (tv && screenNum !== 9) tv.pause();
+
       // Hide all screens
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= 9; i++) {
         const el = document.getElementById(`screen${i}`);
         if (el) {
           el.classList.add('hidden');
@@ -1128,7 +1149,7 @@
           <p class="text-xs sm:text-sm text-zinc-100 leading-snug">${t}</p>
         </div>`).join('');
     }
-    const FLOW = [1, 2, 3, 6, 7, 5];
+    const FLOW = [1, 2, 9, 3, 6, 7, 5];
 
 
     // ---------- Typewriter: OBJEKTIF MISI ----------
@@ -1207,7 +1228,8 @@
           5: 'HASIL PROTOTAIP',
           6: 'INVENTORI RE-FASHION',
           7: 'PENILAIAN GURU',
-          8: 'KAD MISI'
+          8: 'KAD MISI',
+          9: 'TAKLIMAT VIDEO'
         };
         topTitle.textContent = titles[state.currentScreen] || 'RE-FASHION';
 
@@ -1404,7 +1426,7 @@
       closeCharacterModal();
       playSound('success');
       showToast(`Mentor dipilih: ${state.selectedMentor.name}`, '🌟');
-      goToScreen(3);
+      goToScreen(9);
     }
 
     // ---------- 7. SCREEN 3: MISSION CODE & BOARD INVENTORY UNLOCK ----------
