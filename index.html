@@ -1934,46 +1934,58 @@
     }
 
     // ---------- SIMPAN PENILAIAN KE CANVA SHEET ----------
-    let evalSaving = false;
-    function onEvalFieldChange() {
-      const b = document.getElementById('btnSaveEval');
-      if (b && !evalSaving) { b.disabled = false; b.classList.remove('opacity-60'); b.textContent = 'SIMPAN PENILAIAN'; }
-      const st = document.getElementById('evalSaveStatus'); if (st) st.textContent = '';
-      const g = document.getElementById('evalGroupName').value.trim();
-      if (g) state.prototype = Object.assign({ prodName: 'Produk Anda', concept: '' }, state.prototype || {}, { groupName: g });
-    }
-    function evalGrade(total) {
-      return total >= 90 ? 'A+' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : total >= 50 ? 'C' : '-';
-    }
-    async function saveEvaluation() {
-      if (evalSaving) return;
-      const btn = document.getElementById('btnSaveEval');
-      const st = document.getElementById('evalSaveStatus');
-      const group = document.getElementById('evalGroupName').value.trim();
-      if (!group) { playSound('error'); st.textContent = 'Sila isi nama kumpulan dahulu.'; return; }
-      if (!window.dataSdk || !window.dataSdkReady) { playSound('error'); st.textContent = 'Storan belum sedia. Cuba lagi sebentar.'; return; }
-      const sc = i => state.scores[i] || 0;
-      const total = criteriaTotal();
-      const record = {
-        tarikh: new Date().toISOString(),
-        kumpulan: group,
-        mentor: state.selectedMentor ? state.selectedMentor.name : '',
-        misi: state.selectedCase ? `${state.selectedCase.no} ${state.selectedCase.title}` : '',
-        analisis_misi: sc(0), pemilihan_bahan: sc(1), sumber_dan_bajet: sc(2),
-        kreativiti_fungsi: sc(3), kelestarian_inovasi: sc(4), refleksi: sc(5),
-        jumlah: total, gred: evalGrade(total),
-        komen_guru: document.getElementById('teacherComment').value.trim()
-      };
-      evalSaving = true; btn.disabled = true; btn.classList.add('opacity-60'); btn.textContent = 'MENYIMPAN…';
-      try {
-        const r = await window.dataSdk.create(record);
-        if (r.isOk) { playSound('success'); btn.textContent = '✅ TERSIMPAN'; st.textContent = `Penilaian ${group} (${total}/100, gred ${record.gred}) disimpan dalam Canva Sheet.`; }
-        else { playSound('error'); btn.disabled = false; btn.classList.remove('opacity-60'); btn.textContent = 'SIMPAN PENILAIAN'; st.textContent = 'Gagal menyimpan. Sila cuba lagi.'; }
-      } catch (e) {
-        playSound('error'); btn.disabled = false; btn.classList.remove('opacity-60'); btn.textContent = 'SIMPAN PENILAIAN'; st.textContent = 'Gagal menyimpan. Sila cuba lagi.';
-      }
-      evalSaving = false;
-    }
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbweL6q6tkUqaQR1Y-h_-jaHpdTb5f09QHft-ooC4LuxmeBgmutJKfnr-z9mxy6sROCl/exec";
+
+async function saveEvaluation() {
+  if (evalSaving) return;
+  const btn = document.getElementById('btnSaveEval');
+  const st = document.getElementById('evalSaveStatus');
+  const group = document.getElementById('evalGroupName').value.trim();
+  if (!group) { playSound('error'); st.textContent = 'Sila isi nama kumpulan dahulu.'; return; }
+
+  const sc = i => state.scores[i] || 0;
+  const total = criteriaTotal();
+  const record = {
+    tarikh: new Date().toISOString(),
+    kumpulan: group,
+    mentor: state.selectedMentor ? state.selectedMentor.name : '',
+    misi: state.selectedCase ? `${state.selectedCase.no} ${state.selectedCase.title}` : '',
+    analisis_misi: sc(0),
+    pemilihan_bahan: sc(1),
+    sumber_dan_bajet: sc(2),
+    kreativiti_fungsi: sc(3),
+    kelestarian_inovasi: sc(4),
+    refleksi: sc(5),
+    jumlah: total,
+    gred: evalGrade(total),
+    komen_guru: document.getElementById('teacherComment').value.trim()
+  };
+
+  evalSaving = true;
+  btn.disabled = true;
+  btn.classList.add('opacity-60');
+  btn.textContent = 'MENYIMPAN…';
+
+  try {
+    await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(record)
+    });
+
+    playSound('success');
+    btn.textContent = '✅ TERSIMPAN';
+    st.textContent = `Penilaian ${group} (${total}/100, gred ${record.gred}) disimpan dalam Google Sheet.`;
+  } catch (e) {
+    playSound('error');
+    btn.disabled = false;
+    btn.classList.remove('opacity-60');
+    btn.textContent = 'SIMPAN PENILAIAN';
+    st.textContent = 'Gagal menyimpan. Sila cuba lagi.';
+  }
+  evalSaving = false;
+}
 
     function resetForNextGroup() {
       state.codeVerified = false;
